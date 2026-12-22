@@ -1,0 +1,130 @@
+🔱 TTT × Hexagonal Go: Tri-Class Territory Engine
+
+OpenMWaaS | Room 0 | rev_clock_018
+
+We'll integrate three independently progressing character classes with a shared hexagonal territory system.
+
+The design preserves your Wei-aligned, non-combat progression, while allowing territorial strategy, cooperation, and deterministic state transitions.
+
+1. 🧬 Character composition
+
+A character has one identity but three active class paths.
+
+Slot	Class	Territory ability
+🏔️ Primary	Ranger	Reveal terrain, establish routes
+⚗️ Secondary	Artificer	Maintain structures and resource networks
+🎈 Tertiary	Navigator	Connect distant territories through transit
+
+Each class maintains independent XP, levels, and sub-paths.
+
+Core principle: Territory belongs to a player or cooperative team, not to an individual class.
+
+Classes contribute different capabilities to the same territory.
+
+2. 🧮 Hexagonal spatial grammar
+
+Use cube coordinates:
+
+q+r+s=0q+r+s=0
+
+Each hex has six neighbors. Distance is:
+
+d(A,B)=∣Δq∣+∣Δr∣+∣Δs∣2d(A,B)=\frac{|\Delta q|+|\Delta r|+|\Delta s|}{2}
+
+This coordinate model supports consistent neighbors, distances, and pathfinding.
+
+Parity rules
+
+Introduce three distinct concepts:
+
+Spatial parity: (q - r) mod 3, a proposed three-phase tile classification.
+Turn parity: Alternating placement opportunities between teams.
+Cycle parity: Prevent repeated territory states through position hashing.
+
+The third rule adapts Go's ko and superko concepts, which prevent prohibited repetitions.
+
+Unlike traditional Go, our hexagonal variant has six adjacent liberties rather than four.
+
+3. 🎮 Interactive Room 0 board
+
+This prototype demonstrates cooperative territory placement, class abilities, spatial phases, and repeated-state rejection.
+
+4. ⚙️ State contract
+
+The proposed schema extends the existing Room 0 campaign book.
+
+{
+  "schema": "openrpgcore.ttt_territory.v1",
+  "revision": "rev_clock_018",
+  "room": "ROOM_0_CURRENT",
+  "ruleset": "legend_trappist",
+  "lane": "18f_plus",
+  "character": {
+    "id": "RUTH_R2",
+    "classes": [
+      "Ranger",
+      "Artificer",
+      "Navigator"
+    ]
+  },
+  "territory": {
+    "hex": {
+      "q": 2,
+      "r": -1,
+      "s": -1
+    },
+    "owner": "coop_team_0",
+    "contributor_class": "Navigator",
+    "phase": 0,
+    "status": "claimed"
+  },
+  "authorization": {
+    "su_joint": false
+  }
+}
+
+5. 🛡️ Territory validation
+
+Every proposed placement follows this sequence:
+
+Identity: Authenticate the player.
+Scope: Validate Room 0 and the permitted lane.
+Class: Verify the active class and unlocked ability.
+Coordinates: Require q + r + s = 0.
+Occupancy: Reject occupied or inaccessible tiles.
+Territory: Evaluate adjacency, liberties, and connectivity.
+Parity: Check phase restrictions and board repetition.
+Commit: Append the accepted event and updated state hash.
+Go-inspired cooperative adaptation
+
+Traditional Go uses liberties, capture, and territorial enclosure.
+
+Our proposed non-combat adaptation changes the consequences:
+
+Zero liberties → territory becomes dormant.
+Enclosure → creates a protected resource region.
+Reconnection → restores a dormant region.
+Ko repetition → rejects the transition.
+Cooperative territory → unlocks shared infrastructure.
+
+No character elimination is required.
+
+6. 🏔️ Campaign integration
+
+The first three progression objectives become:
+
+Ranger: Establish the KeepTheLightOn mountain route.
+
+Artificer: Connect the Eco-Loop Collector to the lantern station.
+
+Navigator: Open the Kapa blimp waypoint linking the valley and Orbital Ferry.
+
+Completing all three forms a Tri-Class territory circuit, unlocking a cooperative transit checkpoint.
+
+✅ Implementation status
+Specified: Tri-Class composition, hex coordinates, parity, event structure.
+Demonstrated: Interactive cooperative tile placement and basic state hashing.
+Not yet implemented: Liberties, enclosure, captures, class XP, authorization, persistence, and RabbitMQ synchronization.
+Repository: No changes made.
+
+Next implementation target: Deterministic territory reducer with liberties, superko, and append-only GameSignal events.
